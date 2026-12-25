@@ -1,0 +1,16 @@
+# Dataset mentah tidak diunggah agar repositori ringan
+*.csv
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

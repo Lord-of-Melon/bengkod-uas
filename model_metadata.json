@@ -1,0 +1,1570 @@
+{
+  "model_name": "Voting Classifier (Soft Voting)",
+  "scenario": "3. Preprocessing + Tuning",
+  "components": [
+    "LogisticRegression",
+    "RandomForestClassifier",
+    "XGBClassifier"
+  ],
+  "best_params": {
+    "lr__C": 1,
+    "rf__n_estimators": 200,
+    "rf__max_depth": 20,
+    "xgb__n_estimators": 200,
+    "xgb__max_depth": 7,
+    "xgb__learning_rate": 0.05,
+    "voting": "soft",
+    "scale_pos_weight": 3.0099
+  },
+  "train_rows": 15326,
+  "test_rows": 3832,
+  "train_seconds": 13.48,
+  "cleaning_info": {
+    "rows_raw": 25000,
+    "duplicates_removed": 5842,
+    "rows_clean": 19158,
+    "dropped_columns": [
+      "id_peserta",
+      "tanggal_daftar",
+      "sudah_ajukan_resign",
+      "kode_departemen_asal"
+    ]
+  },
+  "metrics": {
+    "accuracy": 0.8466,
+    "precision": 0.6634,
+    "recall": 0.7801,
+    "f1_score": 0.717,
+    "roc_auc": 0.897
+  },
+  "confusion_matrix": [
+    [
+      2499,
+      378
+    ],
+    [
+      210,
+      745
+    ]
+  ],
+  "classification_report": {
+    "Tetap (0)": {
+      "precision": 0.9224806201550387,
+      "recall": 0.8686131386861314,
+      "f1-score": 0.8947368421052632,
+      "support": 2877.0
+    },
+    "Ingin Pindah (1)": {
+      "precision": 0.6634016028495102,
+      "recall": 0.7801047120418848,
+      "f1-score": 0.7170356111645814,
+      "support": 955.0
+    },
+    "accuracy": 0.8465553235908142,
+    "macro avg": {
+      "precision": 0.7929411115022744,
+      "recall": 0.8243589253640081,
+      "f1-score": 0.8058862266349223,
+      "support": 3832.0
+    },
+    "weighted avg": {
+      "precision": 0.8579136938693447,
+      "recall": 0.8465553235908142,
+      "f1-score": 0.8504506532878437,
+      "support": 3832.0
+    }
+  },
+  "roc_curve": {
+    "fpr": [
+      0.0,
+      0.001,
+      0.0024,
+      0.0035,
+      0.0049,
+      0.0059,
+      0.0076,
+      0.0087,
+      0.0097,
+      0.0111,
+      0.0122,
+      0.0139,
+      0.0156,
+      0.017,
+      0.0188,
+      0.0205,
+      0.0219,
+      0.0236,
+      0.0247,
+      0.0261,
+      0.0271,
+      0.0299,
+      0.0309,
+      0.033,
+      0.0344,
+      0.0368,
+      0.0396,
+      0.0407,
+      0.0417,
+      0.0428,
+      0.0438,
+      0.0452,
+      0.0469,
+      0.049,
+      0.0532,
+      0.0553,
+      0.0577,
+      0.0594,
+      0.0615,
+      0.0633,
+      0.0674,
+      0.0702,
+      0.0713,
+      0.073,
+      0.0761,
+      0.0803,
+      0.0824,
+      0.0862,
+      0.0879,
+      0.0893,
+      0.0914,
+      0.0928,
+      0.0942,
+      0.0966,
+      0.0991,
+      0.1043,
+      0.1067,
+      0.1098,
+      0.1137,
+      0.1168,
+      0.1196,
+      0.1223,
+      0.1262,
+      0.13,
+      0.1342,
+      0.1352,
+      0.1369,
+      0.1397,
+      0.1477,
+      0.154,
+      0.1568,
+      0.1641,
+      0.1665,
+      0.1727,
+      0.1766,
+      0.1807,
+      0.1839,
+      0.1877,
+      0.1891,
+      0.1915,
+      0.1999,
+      0.2033,
+      0.2082,
+      0.2179,
+      0.2252,
+      0.2322,
+      0.2523,
+      0.2565,
+      0.2711,
+      0.2777,
+      0.2892,
+      0.3076,
+      0.3215,
+      0.3295,
+      0.3497,
+      0.3702,
+      0.3816,
+      0.3928,
+      0.4241,
+      0.438,
+      0.4526,
+      0.4588,
+      0.4654,
+      0.4786,
+      0.4911,
+      0.5141,
+      0.5374,
+      0.5488,
+      0.5728,
+      0.5871,
+      0.5937,
+      0.6409,
+      0.6767,
+      0.6955,
+      0.7226,
+      0.7466,
+      0.781,
+      0.8165,
+      0.8815,
+      1.0
+    ],
+    "tpr": [
+      0.0,
+      0.0806,
+      0.0859,
+      0.1288,
+      0.1654,
+      0.178,
+      0.222,
+      0.2304,
+      0.2911,
+      0.3037,
+      0.3183,
+      0.3361,
+      0.3581,
+      0.3759,
+      0.3916,
+      0.4105,
+      0.4241,
+      0.4335,
+      0.4492,
+      0.4649,
+      0.4754,
+      0.4932,
+      0.5037,
+      0.5089,
+      0.5152,
+      0.5236,
+      0.5277,
+      0.533,
+      0.5445,
+      0.5539,
+      0.5634,
+      0.5675,
+      0.578,
+      0.5822,
+      0.5948,
+      0.601,
+      0.6105,
+      0.6199,
+      0.6262,
+      0.6366,
+      0.6429,
+      0.6524,
+      0.6597,
+      0.6712,
+      0.6764,
+      0.6806,
+      0.6848,
+      0.6911,
+      0.7005,
+      0.7089,
+      0.7131,
+      0.7183,
+      0.7236,
+      0.7267,
+      0.7298,
+      0.7382,
+      0.7424,
+      0.7487,
+      0.7529,
+      0.756,
+      0.7602,
+      0.7644,
+      0.7728,
+      0.778,
+      0.7822,
+      0.7864,
+      0.7895,
+      0.7937,
+      0.7979,
+      0.8042,
+      0.8084,
+      0.8136,
+      0.8178,
+      0.8272,
+      0.8304,
+      0.8335,
+      0.8366,
+      0.8419,
+      0.8461,
+      0.8503,
+      0.8555,
+      0.8586,
+      0.8628,
+      0.866,
+      0.8691,
+      0.8723,
+      0.8764,
+      0.8827,
+      0.888,
+      0.8911,
+      0.8942,
+      0.8984,
+      0.9016,
+      0.9058,
+      0.9099,
+      0.9141,
+      0.9173,
+      0.9215,
+      0.9246,
+      0.9288,
+      0.933,
+      0.9372,
+      0.9414,
+      0.9455,
+      0.9487,
+      0.9518,
+      0.955,
+      0.9581,
+      0.9613,
+      0.9665,
+      0.9696,
+      0.9728,
+      0.9759,
+      0.9791,
+      0.9832,
+      0.9864,
+      0.9906,
+      0.9937,
+      0.9969,
+      1.0
+    ]
+  },
+  "permutation_importance": [
+    {
+      "fitur": "akses_lamaran_linkedin",
+      "importance": 0.1174
+    },
+    {
+      "fitur": "skor_kepuasan_kerja",
+      "importance": 0.06831
+    },
+    {
+      "fitur": "ukuran_perusahaan",
+      "importance": 0.04327
+    },
+    {
+      "fitur": "indeks_pembangunan_kota",
+      "importance": 0.03891
+    },
+    {
+      "fitur": "persentase_kenaikan_gaji",
+      "importance": 0.02717
+    },
+    {
+      "fitur": "kode_kota",
+      "importance": 0.02674
+    },
+    {
+      "fitur": "jurusan",
+      "importance": 0.01729
+    },
+    {
+      "fitur": "tipe_perusahaan",
+      "importance": 0.00624
+    },
+    {
+      "fitur": "jeda_pindah_kerja_thn",
+      "importance": 0.00408
+    },
+    {
+      "fitur": "jarak_rumah_ke_kantor_km",
+      "importance": 0.00236
+    },
+    {
+      "fitur": "wilayah_departemen",
+      "importance": 0.00197
+    },
+    {
+      "fitur": "pendidikan",
+      "importance": 0.00147
+    },
+    {
+      "fitur": "sertifikasi_it",
+      "importance": 0.0013
+    },
+    {
+      "fitur": "jenis_kelamin",
+      "importance": 0.00126
+    },
+    {
+      "fitur": "kegiatan_ekstrakurikuler",
+      "importance": 0.00096
+    }
+  ],
+  "rf_importance": [
+    {
+      "fitur": "num__skor_kepuasan_kerja",
+      "importance": 0.09796
+    },
+    {
+      "fitur": "num__indeks_pembangunan_kota",
+      "importance": 0.07734
+    },
+    {
+      "fitur": "nom__akses_lamaran_linkedin_tidak pernah",
+      "importance": 0.07655
+    },
+    {
+      "fitur": "nom__akses_lamaran_linkedin_sering",
+      "importance": 0.06879
+    },
+    {
+      "fitur": "num__persentase_kenaikan_gaji",
+      "importance": 0.05897
+    },
+    {
+      "fitur": "nom__kode_kota_k21",
+      "importance": 0.04217
+    },
+    {
+      "fitur": "num__estimasi_gaji_bulanan_juta",
+      "importance": 0.03852
+    },
+    {
+      "fitur": "num__skor_tes_awal",
+      "importance": 0.0306
+    },
+    {
+      "fitur": "nom__ukuran_perusahaan_unknown",
+      "importance": 0.02916
+    },
+    {
+      "fitur": "num__jarak_rumah_ke_kantor_km",
+      "importance": 0.02803
+    },
+    {
+      "fitur": "num__jam_pelatihan",
+      "importance": 0.02784
+    },
+    {
+      "fitur": "ord__lama_pengalaman_thn",
+      "importance": 0.02716
+    }
+  ],
+  "class_counts": {
+    "tetap": 14381,
+    "ingin_pindah": 4777,
+    "proporsi_ingin_pindah": 0.2493
+  },
+  "numeric_stats": {
+    "indeks_pembangunan_kota": {
+      "min": 0.448,
+      "p05": 0.624,
+      "p25": 0.74,
+      "median": 0.903,
+      "mean": 0.829,
+      "p75": 0.92,
+      "p95": 0.926,
+      "max": 0.949
+    },
+    "jam_pelatihan": {
+      "min": 1.0,
+      "p05": 7.0,
+      "p25": 23.0,
+      "median": 47.0,
+      "mean": 65.292,
+      "p75": 88.0,
+      "p95": 190.0,
+      "max": 336.0
+    },
+    "skor_tes_awal": {
+      "min": 11.1,
+      "p05": 38.9,
+      "p25": 52.5,
+      "median": 62.1,
+      "mean": 61.982,
+      "p75": 71.4,
+      "p95": 85.1,
+      "max": 100.0
+    },
+    "jumlah_modul_selesai": {
+      "min": 0.0,
+      "p05": 0.0,
+      "p25": 3.0,
+      "median": 6.0,
+      "mean": 8.204,
+      "p75": 11.0,
+      "p95": 24.0,
+      "max": 44.0
+    },
+    "skor_kepuasan_kerja": {
+      "min": 30.0,
+      "p05": 33.1,
+      "p25": 45.9,
+      "median": 69.3,
+      "mean": 63.615,
+      "p75": 79.6,
+      "p95": 87.9,
+      "max": 90.0
+    },
+    "persentase_kenaikan_gaji": {
+      "min": 0.0,
+      "p05": 0.55,
+      "p25": 2.9,
+      "median": 11.38,
+      "mean": 9.713,
+      "p75": 15.7,
+      "p95": 19.117,
+      "max": 20.0
+    },
+    "jarak_rumah_ke_kantor_km": {
+      "min": 1.0,
+      "p05": 3.0,
+      "p25": 15.0,
+      "median": 30.0,
+      "mean": 30.301,
+      "p75": 45.0,
+      "p95": 57.0,
+      "max": 60.0
+    },
+    "estimasi_gaji_bulanan_juta": {
+      "min": 0.22,
+      "p05": 6.286,
+      "p25": 11.62,
+      "median": 17.91,
+      "mean": 20.182,
+      "p75": 28.82,
+      "p95": 37.7,
+      "max": 43.85
+    },
+    "tahun_daftar": {
+      "min": 2023.0,
+      "p05": 2023.0,
+      "p25": 2023.0,
+      "median": 2023.0,
+      "mean": 2023.474,
+      "p75": 2024.0,
+      "p95": 2024.0,
+      "max": 2024.0
+    },
+    "bulan_daftar": {
+      "min": 1.0,
+      "p05": 1.0,
+      "p25": 3.0,
+      "median": 6.0,
+      "mean": 6.247,
+      "p75": 9.0,
+      "p95": 11.0,
+      "max": 12.0
+    }
+  },
+  "categorical_options": {
+    "pendidikan": [
+      "sd",
+      "sma",
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "lama_pengalaman_thn": [
+      "<1",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      ">20"
+    ],
+    "jeda_pindah_kerja_thn": [
+      "belum pernah",
+      "1",
+      "2",
+      "3",
+      "4",
+      ">4"
+    ],
+    "kode_kota": [
+      "k1",
+      "k10",
+      "k100",
+      "k101",
+      "k102",
+      "k103",
+      "k104",
+      "k105",
+      "k106",
+      "k107",
+      "k109",
+      "k11",
+      "k111",
+      "k114",
+      "k115",
+      "k116",
+      "k117",
+      "k118",
+      "k12",
+      "k120",
+      "k121",
+      "k123",
+      "k126",
+      "k127",
+      "k128",
+      "k129",
+      "k13",
+      "k131",
+      "k133",
+      "k134",
+      "k136",
+      "k138",
+      "k139",
+      "k14",
+      "k140",
+      "k141",
+      "k142",
+      "k143",
+      "k144",
+      "k145",
+      "k146",
+      "k149",
+      "k150",
+      "k152",
+      "k155",
+      "k157",
+      "k158",
+      "k159",
+      "k16",
+      "k160",
+      "k162",
+      "k165",
+      "k166",
+      "k167",
+      "k171",
+      "k173",
+      "k175",
+      "k176",
+      "k179",
+      "k18",
+      "k180",
+      "k19",
+      "k2",
+      "k20",
+      "k21",
+      "k23",
+      "k24",
+      "k25",
+      "k26",
+      "k27",
+      "k28",
+      "k30",
+      "k31",
+      "k33",
+      "k36",
+      "k37",
+      "k39",
+      "k40",
+      "k41",
+      "k42",
+      "k43",
+      "k44",
+      "k45",
+      "k46",
+      "k48",
+      "k50",
+      "k53",
+      "k54",
+      "k55",
+      "k57",
+      "k59",
+      "k61",
+      "k62",
+      "k64",
+      "k65",
+      "k67",
+      "k69",
+      "k7",
+      "k70",
+      "k71",
+      "k72",
+      "k73",
+      "k74",
+      "k75",
+      "k76",
+      "k77",
+      "k78",
+      "k79",
+      "k8",
+      "k80",
+      "k81",
+      "k82",
+      "k83",
+      "k84",
+      "k89",
+      "k9",
+      "k90",
+      "k91",
+      "k93",
+      "k94",
+      "k97",
+      "k98",
+      "k99"
+    ],
+    "jenis_kelamin": [
+      "lainnya",
+      "laki-laki",
+      "perempuan"
+    ],
+    "pengalaman_relevan": [
+      "ada",
+      "tidak ada"
+    ],
+    "status_kuliah": [
+      "kuliah paruh waktu",
+      "kuliah penuh waktu",
+      "tidak kuliah"
+    ],
+    "jurusan": [
+      "bisnis",
+      "humaniora",
+      "lainnya",
+      "seni",
+      "stem",
+      "tanpa jurusan"
+    ],
+    "ukuran_perusahaan": [
+      "10-49",
+      "100-500",
+      "1000-4999",
+      "10000+",
+      "50-99",
+      "500-999",
+      "5000-9999",
+      "<10"
+    ],
+    "tipe_perusahaan": [
+      "lainnya",
+      "lsm",
+      "sektor publik",
+      "startup berpendanaan",
+      "startup tahap awal",
+      "swasta (pt)"
+    ],
+    "sumber_info": [
+      "iklan",
+      "instagram",
+      "linkedin",
+      "teman",
+      "website kampus"
+    ],
+    "kegiatan_ekstrakurikuler": [
+      "olahraga",
+      "relawan",
+      "seni",
+      "tidak ada"
+    ],
+    "akses_lamaran_linkedin": [
+      "kadang",
+      "sering",
+      "tidak pernah"
+    ],
+    "sertifikasi_it": [
+      "analytics translator",
+      "applied statistics pr",
+      "automl practitioner",
+      "bi dashboard master",
+      "big data architect li",
+      "certified data wrangl",
+      "cloud etl associate",
+      "computer vision start",
+      "data ethics officer",
+      "data governance basic",
+      "data science bootcamp",
+      "deep learning practit",
+      "experiment design pro",
+      "feature store admin",
+      "graph analytics cert",
+      "ml ops foundations",
+      "nlp engineer basic",
+      "python automation cer",
+      "sql performance speci",
+      "streaming data engine",
+      "tidak ada",
+      "time series specialis"
+    ],
+    "departemen": [
+      "fin",
+      "hr",
+      "it",
+      "mkt",
+      "ops"
+    ],
+    "wilayah_departemen": [
+      "btn",
+      "dki",
+      "jbr",
+      "jtg",
+      "jtm"
+    ]
+  },
+  "default_values": {
+    "indeks_pembangunan_kota": 0.9,
+    "jam_pelatihan": 47.0,
+    "skor_tes_awal": 62.1,
+    "jumlah_modul_selesai": 6.0,
+    "skor_kepuasan_kerja": 69.3,
+    "persentase_kenaikan_gaji": 11.41,
+    "jarak_rumah_ke_kantor_km": 30.0,
+    "estimasi_gaji_bulanan_juta": 17.9,
+    "tahun_daftar": 2023.0,
+    "bulan_daftar": 6.0,
+    "pendidikan": "s1",
+    "lama_pengalaman_thn": ">20",
+    "jeda_pindah_kerja_thn": "1",
+    "kode_kota": "k103",
+    "jenis_kelamin": "laki-laki",
+    "pengalaman_relevan": "ada",
+    "status_kuliah": "tidak kuliah",
+    "jurusan": "stem",
+    "ukuran_perusahaan": "50-99",
+    "tipe_perusahaan": "swasta (pt)",
+    "sumber_info": "linkedin",
+    "kegiatan_ekstrakurikuler": "seni",
+    "akses_lamaran_linkedin": "tidak pernah",
+    "sertifikasi_it": "tidak ada",
+    "departemen": "mkt",
+    "wilayah_departemen": "jtg"
+  },
+  "city_index_map": {
+    "k1": 0.847,
+    "k10": 0.895,
+    "k100": 0.887,
+    "k101": 0.558,
+    "k102": 0.804,
+    "k103": 0.92,
+    "k104": 0.924,
+    "k105": 0.794,
+    "k106": 0.698,
+    "k107": 0.518,
+    "k109": 0.701,
+    "k11": 0.55,
+    "k111": 0.698,
+    "k114": 0.926,
+    "k115": 0.789,
+    "k116": 0.743,
+    "k117": 0.698,
+    "k118": 0.722,
+    "k12": 0.64,
+    "k120": 0.78,
+    "k121": 0.781,
+    "k123": 0.738,
+    "k126": 0.479,
+    "k127": 0.745,
+    "k128": 0.527,
+    "k129": 0.625,
+    "k13": 0.827,
+    "k131": 0.68,
+    "k133": 0.742,
+    "k134": 0.698,
+    "k136": 0.897,
+    "k138": 0.836,
+    "k139": 0.487,
+    "k14": 0.698,
+    "k140": 0.856,
+    "k141": 0.763,
+    "k142": 0.727,
+    "k143": 0.74,
+    "k144": 0.84,
+    "k145": 0.555,
+    "k146": 0.735,
+    "k149": 0.689,
+    "k150": 0.698,
+    "k152": 0.698,
+    "k155": 0.556,
+    "k157": 0.769,
+    "k158": 0.766,
+    "k159": 0.843,
+    "k16": 0.91,
+    "k160": 0.92,
+    "k162": 0.767,
+    "k165": 0.903,
+    "k166": 0.649,
+    "k167": 0.921,
+    "k171": 0.664,
+    "k173": 0.878,
+    "k175": 0.776,
+    "k176": 0.764,
+    "k179": 0.512,
+    "k18": 0.824,
+    "k180": 0.698,
+    "k19": 0.682,
+    "k2": 0.788,
+    "k20": 0.796,
+    "k21": 0.624,
+    "k23": 0.899,
+    "k24": 0.698,
+    "k25": 0.698,
+    "k26": 0.698,
+    "k27": 0.848,
+    "k28": 0.939,
+    "k30": 0.698,
+    "k31": 0.807,
+    "k33": 0.448,
+    "k36": 0.893,
+    "k37": 0.794,
+    "k39": 0.898,
+    "k40": 0.776,
+    "k41": 0.827,
+    "k42": 0.563,
+    "k43": 0.516,
+    "k44": 0.725,
+    "k45": 0.89,
+    "k46": 0.762,
+    "k48": 0.493,
+    "k50": 0.896,
+    "k53": 0.74,
+    "k54": 0.856,
+    "k55": 0.739,
+    "k57": 0.866,
+    "k59": 0.775,
+    "k61": 0.913,
+    "k62": 0.645,
+    "k64": 0.666,
+    "k65": 0.802,
+    "k67": 0.855,
+    "k69": 0.856,
+    "k7": 0.647,
+    "k70": 0.698,
+    "k71": 0.884,
+    "k72": 0.795,
+    "k73": 0.754,
+    "k74": 0.579,
+    "k75": 0.939,
+    "k76": 0.698,
+    "k77": 0.83,
+    "k78": 0.579,
+    "k79": 0.698,
+    "k8": 0.698,
+    "k80": 0.847,
+    "k81": 0.73,
+    "k82": 0.693,
+    "k83": 0.923,
+    "k84": 0.698,
+    "k89": 0.925,
+    "k9": 0.743,
+    "k90": 0.698,
+    "k91": 0.691,
+    "k93": 0.865,
+    "k94": 0.698,
+    "k97": 0.925,
+    "k98": 0.949,
+    "k99": 0.915
+  },
+  "target_rate_by_cat": {
+    "akses_lamaran_linkedin": [
+      {
+        "kategori": "sering",
+        "jumlah": 4814,
+        "rasio_pindah": 0.5438
+      },
+      {
+        "kategori": "kadang",
+        "jumlah": 4750,
+        "rasio_pindah": 0.2524
+      },
+      {
+        "kategori": "tidak pernah",
+        "jumlah": 9594,
+        "rasio_pindah": 0.1001
+      }
+    ],
+    "ukuran_perusahaan": [
+      {
+        "kategori": "tidak diketahui",
+        "jumlah": 5938,
+        "rasio_pindah": 0.4059
+      },
+      {
+        "kategori": "10-49",
+        "jumlah": 1471,
+        "rasio_pindah": 0.2339
+      },
+      {
+        "kategori": "10000+",
+        "jumlah": 2019,
+        "rasio_pindah": 0.1907
+      },
+      {
+        "kategori": "5000-9999",
+        "jumlah": 563,
+        "rasio_pindah": 0.1812
+      },
+      {
+        "kategori": "50-99",
+        "jumlah": 3083,
+        "rasio_pindah": 0.1768
+      },
+      {
+        "kategori": "500-999",
+        "jumlah": 877,
+        "rasio_pindah": 0.1733
+      },
+      {
+        "kategori": "<10",
+        "jumlah": 1308,
+        "rasio_pindah": 0.1713
+      },
+      {
+        "kategori": "100-500",
+        "jumlah": 2571,
+        "rasio_pindah": 0.1614
+      },
+      {
+        "kategori": "1000-4999",
+        "jumlah": 1328,
+        "rasio_pindah": 0.1506
+      }
+    ],
+    "tipe_perusahaan": [
+      {
+        "kategori": "tidak diketahui",
+        "jumlah": 6286,
+        "rasio_pindah": 0.3843
+      },
+      {
+        "kategori": "startup tahap awal",
+        "jumlah": 599,
+        "rasio_pindah": 0.2371
+      },
+      {
+        "kategori": "lainnya",
+        "jumlah": 119,
+        "rasio_pindah": 0.2269
+      },
+      {
+        "kategori": "sektor publik",
+        "jumlah": 948,
+        "rasio_pindah": 0.2184
+      },
+      {
+        "kategori": "lsm",
+        "jumlah": 517,
+        "rasio_pindah": 0.1876
+      },
+      {
+        "kategori": "swasta (pt)",
+        "jumlah": 9693,
+        "rasio_pindah": 0.1803
+      },
+      {
+        "kategori": "startup berpendanaan",
+        "jumlah": 996,
+        "rasio_pindah": 0.1406
+      }
+    ],
+    "pendidikan": [
+      {
+        "kategori": "s1",
+        "jumlah": 11424,
+        "rasio_pindah": 0.2803
+      },
+      {
+        "kategori": "tidak diketahui",
+        "jumlah": 735,
+        "rasio_pindah": 0.2204
+      },
+      {
+        "kategori": "s2",
+        "jumlah": 4309,
+        "rasio_pindah": 0.2147
+      },
+      {
+        "kategori": "sma",
+        "jumlah": 1981,
+        "rasio_pindah": 0.1974
+      },
+      {
+        "kategori": "s3",
+        "jumlah": 408,
+        "rasio_pindah": 0.1397
+      },
+      {
+        "kategori": "sd",
+        "jumlah": 301,
+        "rasio_pindah": 0.1329
+      }
+    ],
+    "pengalaman_relevan": [
+      {
+        "kategori": "tidak ada",
+        "jumlah": 5366,
+        "rasio_pindah": 0.3384
+      },
+      {
+        "kategori": "ada",
+        "jumlah": 13792,
+        "rasio_pindah": 0.2147
+      }
+    ],
+    "status_kuliah": [
+      {
+        "kategori": "kuliah penuh waktu",
+        "jumlah": 3757,
+        "rasio_pindah": 0.3809
+      },
+      {
+        "kategori": "tidak diketahui",
+        "jumlah": 386,
+        "rasio_pindah": 0.3187
+      },
+      {
+        "kategori": "kuliah paruh waktu",
+        "jumlah": 1198,
+        "rasio_pindah": 0.2521
+      },
+      {
+        "kategori": "tidak kuliah",
+        "jumlah": 13817,
+        "rasio_pindah": 0.2114
+      }
+    ],
+    "jurusan": [
+      {
+        "kategori": "lainnya",
+        "jumlah": 373,
+        "rasio_pindah": 0.2708
+      },
+      {
+        "kategori": "bisnis",
+        "jumlah": 322,
+        "rasio_pindah": 0.2671
+      },
+      {
+        "kategori": "stem",
+        "jumlah": 14292,
+        "rasio_pindah": 0.2618
+      },
+      {
+        "kategori": "tanpa jurusan",
+        "jumlah": 216,
+        "rasio_pindah": 0.2546
+      },
+      {
+        "kategori": "humaniora",
+        "jumlah": 663,
+        "rasio_pindah": 0.2127
+      },
+      {
+        "kategori": "seni",
+        "jumlah": 247,
+        "rasio_pindah": 0.2065
+      },
+      {
+        "kategori": "tidak diketahui",
+        "jumlah": 3045,
+        "rasio_pindah": 0.1974
+      }
+    ],
+    "departemen": [
+      {
+        "kategori": "fin",
+        "jumlah": 3850,
+        "rasio_pindah": 0.2579
+      },
+      {
+        "kategori": "mkt",
+        "jumlah": 3910,
+        "rasio_pindah": 0.2568
+      },
+      {
+        "kategori": "hr",
+        "jumlah": 3782,
+        "rasio_pindah": 0.2528
+      },
+      {
+        "kategori": "it",
+        "jumlah": 3753,
+        "rasio_pindah": 0.2427
+      },
+      {
+        "kategori": "ops",
+        "jumlah": 3863,
+        "rasio_pindah": 0.2363
+      }
+    ],
+    "wilayah_departemen": [
+      {
+        "kategori": "jtm",
+        "jumlah": 3832,
+        "rasio_pindah": 0.2568
+      },
+      {
+        "kategori": "btn",
+        "jumlah": 3875,
+        "rasio_pindah": 0.2501
+      },
+      {
+        "kategori": "dki",
+        "jumlah": 3842,
+        "rasio_pindah": 0.2486
+      },
+      {
+        "kategori": "jbr",
+        "jumlah": 3785,
+        "rasio_pindah": 0.2457
+      },
+      {
+        "kategori": "jtg",
+        "jumlah": 3824,
+        "rasio_pindah": 0.2456
+      }
+    ],
+    "sertifikasi_it": [
+      {
+        "kategori": "certified data wrangl",
+        "jumlah": 40,
+        "rasio_pindah": 0.35
+      },
+      {
+        "kategori": "data ethics officer",
+        "jumlah": 55,
+        "rasio_pindah": 0.3091
+      },
+      {
+        "kategori": "streaming data engine",
+        "jumlah": 41,
+        "rasio_pindah": 0.2927
+      },
+      {
+        "kategori": "bi dashboard master",
+        "jumlah": 38,
+        "rasio_pindah": 0.2895
+      },
+      {
+        "kategori": "cloud etl associate",
+        "jumlah": 50,
+        "rasio_pindah": 0.28
+      },
+      {
+        "kategori": "applied statistics pr",
+        "jumlah": 48,
+        "rasio_pindah": 0.2708
+      },
+      {
+        "kategori": "data governance basic",
+        "jumlah": 39,
+        "rasio_pindah": 0.2564
+      },
+      {
+        "kategori": "data science bootcamp",
+        "jumlah": 2944,
+        "rasio_pindah": 0.2561
+      },
+      {
+        "kategori": "analytics translator",
+        "jumlah": 40,
+        "rasio_pindah": 0.25
+      },
+      {
+        "kategori": "experiment design pro",
+        "jumlah": 52,
+        "rasio_pindah": 0.25
+      },
+      {
+        "kategori": "tidak ada",
+        "jumlah": 15293,
+        "rasio_pindah": 0.2493
+      },
+      {
+        "kategori": "graph analytics cert",
+        "jumlah": 45,
+        "rasio_pindah": 0.2444
+      },
+      {
+        "kategori": "big data architect li",
+        "jumlah": 51,
+        "rasio_pindah": 0.2353
+      },
+      {
+        "kategori": "nlp engineer basic",
+        "jumlah": 49,
+        "rasio_pindah": 0.2245
+      },
+      {
+        "kategori": "time series specialis",
+        "jumlah": 50,
+        "rasio_pindah": 0.2
+      },
+      {
+        "kategori": "computer vision start",
+        "jumlah": 44,
+        "rasio_pindah": 0.1818
+      },
+      {
+        "kategori": "sql performance speci",
+        "jumlah": 56,
+        "rasio_pindah": 0.1786
+      },
+      {
+        "kategori": "python automation cer",
+        "jumlah": 41,
+        "rasio_pindah": 0.1707
+      },
+      {
+        "kategori": "automl practitioner",
+        "jumlah": 49,
+        "rasio_pindah": 0.1633
+      },
+      {
+        "kategori": "ml ops foundations",
+        "jumlah": 50,
+        "rasio_pindah": 0.16
+      },
+      {
+        "kategori": "deep learning practit",
+        "jumlah": 47,
+        "rasio_pindah": 0.1489
+      },
+      {
+        "kategori": "feature store admin",
+        "jumlah": 36,
+        "rasio_pindah": 0.1111
+      }
+    ]
+  },
+  "histograms": {
+    "skor_kepuasan_kerja": {
+      "labels": [
+        "30.0-35.0",
+        "35.0-40.0",
+        "40.0-45.0",
+        "45.0-50.0",
+        "50.0-55.0",
+        "55.0-60.0",
+        "60.0-65.0",
+        "65.0-70.0",
+        "70.0-75.0",
+        "75.0-80.0",
+        "80.0-85.0",
+        "85.0-90.0"
+      ],
+      "tetap": [
+        807,
+        790,
+        792,
+        822,
+        803,
+        4,
+        0,
+        1912,
+        1895,
+        1905,
+        1968,
+        1884
+      ],
+      "ingin_pindah": [
+        623,
+        641,
+        621,
+        633,
+        653,
+        8,
+        0,
+        277,
+        278,
+        274,
+        271,
+        280
+      ]
+    },
+    "persentase_kenaikan_gaji": {
+      "labels": [
+        "0.0-1.7",
+        "1.7-3.3",
+        "3.3-5.0",
+        "5.0-6.7",
+        "6.7-8.3",
+        "8.3-10.0",
+        "10.0-11.7",
+        "11.7-13.3",
+        "13.3-15.0",
+        "15.0-16.7",
+        "16.7-18.3",
+        "18.3-20.0"
+      ],
+      "tetap": [
+        1666,
+        1601,
+        1599,
+        5,
+        0,
+        0,
+        1424,
+        1503,
+        1442,
+        1555,
+        1469,
+        1516
+      ],
+      "ingin_pindah": [
+        967,
+        948,
+        879,
+        3,
+        0,
+        0,
+        230,
+        267,
+        252,
+        243,
+        253,
+        265
+      ]
+    },
+    "indeks_pembangunan_kota": {
+      "labels": [
+        "0.4-0.5",
+        "0.5-0.5",
+        "0.5-0.6",
+        "0.6-0.6",
+        "0.6-0.7",
+        "0.7-0.7",
+        "0.7-0.7",
+        "0.7-0.8",
+        "0.8-0.8",
+        "0.8-0.9",
+        "0.9-0.9",
+        "0.9-0.9"
+      ],
+      "tetap": [
+        19,
+        54,
+        160,
+        64,
+        1128,
+        761,
+        191,
+        689,
+        558,
+        832,
+        1833,
+        7805
+      ],
+      "ingin_pindah": [
+        29,
+        73,
+        242,
+        70,
+        1565,
+        293,
+        85,
+        223,
+        111,
+        132,
+        279,
+        1568
+      ]
+    },
+    "estimasi_gaji_bulanan_juta": {
+      "labels": [
+        "0.2-3.9",
+        "3.9-7.5",
+        "7.5-11.1",
+        "11.1-14.8",
+        "14.8-18.4",
+        "18.4-22.0",
+        "22.0-25.7",
+        "25.7-29.3",
+        "29.3-32.9",
+        "32.9-36.6",
+        "36.6-40.2",
+        "40.2-43.9"
+      ],
+      "tetap": [
+        112,
+        842,
+        1829,
+        2151,
+        1821,
+        1530,
+        1075,
+        1118,
+        811,
+        1648,
+        1300,
+        102
+      ],
+      "ingin_pindah": [
+        85,
+        544,
+        945,
+        915,
+        634,
+        414,
+        241,
+        248,
+        150,
+        299,
+        264,
+        14
+      ]
+    }
+  },
+  "model_comparison": [
+    {
+      "model": "Voting Classifier",
+      "skenario": "2. Preprocessing",
+      "accuracy": 0.8494,
+      "precision": 0.6731,
+      "recall": 0.7696,
+      "f1_score": 0.7181,
+      "selected": false
+    },
+    {
+      "model": "Voting Classifier",
+      "skenario": "3. Preprocessing + Tuning",
+      "accuracy": 0.8466,
+      "precision": 0.6634,
+      "recall": 0.7801,
+      "f1_score": 0.717,
+      "selected": true
+    },
+    {
+      "model": "Random Forest",
+      "skenario": "3. Preprocessing + Tuning",
+      "accuracy": 0.8437,
+      "precision": 0.6572,
+      "recall": 0.7791,
+      "f1_score": 0.713,
+      "selected": false
+    },
+    {
+      "model": "Random Forest",
+      "skenario": "2. Preprocessing",
+      "accuracy": 0.8557,
+      "precision": 0.7103,
+      "recall": 0.711,
+      "f1_score": 0.7106,
+      "selected": false
+    },
+    {
+      "model": "Logistic Regression",
+      "skenario": "3. Preprocessing + Tuning",
+      "accuracy": 0.8212,
+      "precision": 0.6053,
+      "recall": 0.8126,
+      "f1_score": 0.6938,
+      "selected": false
+    },
+    {
+      "model": "Logistic Regression",
+      "skenario": "2. Preprocessing",
+      "accuracy": 0.8199,
+      "precision": 0.6036,
+      "recall": 0.8084,
+      "f1_score": 0.6911,
+      "selected": false
+    }
+  ],
+  "library_versions": {
+    "scikit_learn": "1.9.1",
+    "xgboost": "3.2.0",
+    "pandas": "2.3.3",
+    "numpy": "1.26.4",
+    "joblib": "1.6.0"
+  }
+}
