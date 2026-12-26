@@ -1,6 +1,6 @@
-"""Melatih ulang model terbaik (Voting Classifier tuned) dari notebook
-dan menyimpan Pipeline lengkap (`model.joblib`) beserta metadata ringkas
-(`model_metadata.json`) untuk aplikasi Streamlit.
+"""Melatih, melakukan hyperparameter tuning (sesuai untitled10 (2).py),
+memilih model terbaik dengan 10 fitur terpilih, dan menyimpan Pipeline
+lengkap (`model.joblib`) beserta metadata (`model_metadata.json`).
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 import sklearn
 import xgboost
+from sklearn.base import clone
 from sklearn.ensemble import RandomForestClassifier, VotingClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
@@ -27,7 +28,12 @@ from sklearn.metrics import (
     roc_auc_score,
     roc_curve,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import (
+    GridSearchCV,
+    RandomizedSearchCV,
+    StratifiedKFold,
+    train_test_split,
+)
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
@@ -51,6 +57,35 @@ def _round_float(val: float, digits: int = 4) -> float:
     return round(float(val), digits)
 
 
+def _clean_param_dict(params: dict) -> dict:
+    cleaned = {}
+    for k, v in params.items():
+        key = k.replace("clf__", "")
+        if isinstance(v, (np.integer,)):
+            cleaned[key] = int(v)
+        elif isinstance(v, (np.floating,)):
+            cleaned[key] = float(v)
+        else:
+            cleaned[key] = v
+    return cleaned
+
+
+def _eval_model(model, X_test: pd.DataFrame, y_test: pd.Series) -> dict:
+    pred = model.predict(X_test)
+    proba = model.predict_proba(X_test)[:, 1]
+    return {
+        "accuracy": _round_float(accuracy_score(y_test, pred)),
+        "precision": _round_float(
+            precision_score(y_test, pred, pos_label=1, zero_division=0)
+        ),
+        "recall": _round_float(
+            recall_score(y_test, pred, pos_label=1, zero_division=0)
+        ),
+        "f1_score": _round_float(f1_score(y_test, pred, pos_label=1, zero_division=0)),
+        "roc_auc": _round_float(roc_auc_score(y_test, proba)),
+    }
+
+
 def main() -> None:
     if not DATA_PATH.exists():
         raise FileNotFoundError(f"Dataset tidak ditemukan: {DATA_PATH}")
@@ -65,87 +100,210 @@ def main() -> None:
         f"Duplikat dihapus: {cleaning_info['duplicates_removed']:,} | "
         f"Sisa bersih: {cleaning_info['rows_clean']:,}"
     )
+    print(f"Jumlah fitur setelah seleksi: {X.shape[1]}")
+    print(f"Fitur terpilih: {list(X.columns)}")
 
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42, stratify=y
     )
 
     pos_weight = float((y_train == 0).sum() / (y_train == 1).sum())
+    pre_bersih = build_preprocessor()
 
-    # Hyperparameter terbaik dari Cell 35 notebook (Voting Classifier)
-    best_params = {
-        "lr__C": 1,
-        "rf__n_estimators": 200,
-        "rf__max_depth": 20,
-        "xgb__n_estimators": 200,
-        "xgb__max_depth": 7,
-        "xgb__learning_rate": 0.05,
-        "voting": "soft",
-        "scale_pos_weight": _round_float(pos_weight, 4),
-    }
-
-    lr = LogisticRegression(
-        C=1,
-        max_iter=500,
-        random_state=42,
-        class_weight="balanced",
+    # Skenario 2: Preprocessing (Cell 31)
+    lr_p = LogisticRegression(max_iter=500, random_state=42, class_weight="balanced")
+    rf_p = RandomForestClassifier(
+        n_estimators=100, random_state=42, class_weight="balanced", n_jobs=-1
     )
-    rf = RandomForestClassifier(
-        n_estimators=200,
-        max_depth=20,
-        random_state=42,
-        class_weight="balanced",
-        n_jobs=-1,
-    )
-    xgb = XGBClassifier(
-        n_estimators=200,
-        max_depth=7,
-        learning_rate=0.05,
+    xgb_p = XGBClassifier(
         random_state=42,
         eval_metric="logloss",
         scale_pos_weight=pos_weight,
         n_jobs=-1,
     )
-
-    voting_clf = VotingClassifier(
-        estimators=[("lr", lr), ("rf", rf), ("xgb", xgb)],
+    vote_p = VotingClassifier(
+        [("lr", clone(lr_p)), ("rf", clone(rf_p)), ("xgb", clone(xgb_p))],
         voting="soft",
     )
 
-    pipeline = Pipeline(
-        [
-            ("pre", build_preprocessor()),
-            ("clf", voting_clf),
-        ]
-    )
+    model_dasar = {
+        "Logistic Regression": lr_p,
+        "Random Forest": rf_p,
+        "Voting Classifier": vote_p,
+    }
 
-    print("Melatih Voting Classifier (Preprocessing + Hyperparameter Tuning)...")
-    t0 = time.time()
-    pipeline.fit(X_train, y_train)
-    train_seconds = time.time() - t0
-    print(f"Training selesai dalam {train_seconds:.1f} detik.")
+    print("\n=== Skenario 2: Preprocessing (10 fitur) ===")
+    models_bersih = {}
+    t_start_all = time.time()
+    for nama, clf in model_dasar.items():
+        t0 = time.time()
+        models_bersih[nama] = Pipeline(
+            [("pre", clone(pre_bersih)), ("clf", clone(clf))]
+        ).fit(X_train, y_train)
+        m = _eval_model(models_bersih[nama], X_test, y_test)
+        print(
+            f"{nama:20s} | {time.time()-t0:5.1f}s | "
+            f"Acc={m['accuracy']:.4f} P={m['precision']:.4f} "
+            f"R={m['recall']:.4f} F1={m['f1_score']:.4f} AUC={m['roc_auc']:.4f}"
+        )
+
+    # Skenario 3: Hyperparameter Tuning (Cell 33-36)
+    print("\n=== Skenario 3: Hyperparameter Tuning (10 fitur, 3-fold CV) ===")
+    cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
+    n_iter = 8
+
+    grid_lr = {"clf__C": [0.01, 0.1, 1, 10, 100]}
+    grid_rf = {
+        "clf__n_estimators": [100, 200, 300],
+        "clf__max_depth": [None, 10, 20, 30],
+        "clf__min_samples_split": [2, 5, 10],
+        "clf__min_samples_leaf": [1, 2, 4],
+        "clf__max_features": ["sqrt", "log2"],
+    }
+    grid_vote = {
+        "clf__lr__C": [0.1, 1, 10],
+        "clf__rf__n_estimators": [100, 200],
+        "clf__rf__max_depth": [None, 20],
+        "clf__xgb__n_estimators": [100, 200, 300],
+        "clf__xgb__max_depth": [3, 5, 7],
+        "clf__xgb__learning_rate": [0.05, 0.1, 0.2],
+    }
+
+    def buat_pipeline(nama: str) -> Pipeline:
+        return Pipeline([("pre", clone(pre_bersih)), ("clf", clone(model_dasar[nama]))])
+
+    pencarian = {
+        "Logistic Regression": GridSearchCV(
+            buat_pipeline("Logistic Regression"),
+            grid_lr,
+            scoring="f1",
+            cv=cv,
+            n_jobs=-1,
+        ),
+        "Random Forest": RandomizedSearchCV(
+            buat_pipeline("Random Forest"),
+            grid_rf,
+            n_iter=n_iter,
+            scoring="f1",
+            cv=cv,
+            n_jobs=-1,
+            random_state=42,
+        ),
+        "Voting Classifier": RandomizedSearchCV(
+            buat_pipeline("Voting Classifier"),
+            grid_vote,
+            n_iter=n_iter,
+            scoring="f1",
+            cv=cv,
+            n_jobs=-1,
+            random_state=42,
+        ),
+    }
+
+    models_tuned = {}
+    tuning_summary = {}
+    for nama, cari in pencarian.items():
+        t0 = time.time()
+        cari.fit(X_train, y_train)
+        elapsed = time.time() - t0
+        models_tuned[nama] = clone(cari.best_estimator_).fit(X_train, y_train)
+        m = _eval_model(models_tuned[nama], X_test, y_test)
+        tuning_summary[nama] = {
+            "best_cv_f1": _round_float(cari.best_score_),
+            "best_params": _clean_param_dict(cari.best_params_),
+            "seconds": _round_float(elapsed, 1),
+        }
+        print(
+            f"{nama:20s} | CV={cari.best_score_:.4f} | {elapsed:5.1f}s | "
+            f"Acc={m['accuracy']:.4f} P={m['precision']:.4f} "
+            f"R={m['recall']:.4f} F1={m['f1_score']:.4f} AUC={m['roc_auc']:.4f}"
+        )
+        print(f"   Best params: {tuning_summary[nama]['best_params']}")
+
+    # Gabungkan 6 kandidat (Cell 40) & pilih F1-Score tertinggi
+    model_comparison = []
+    model_lookup = {}
+    for sken_label, model_dict in [
+        ("2. Preprocessing", models_bersih),
+        ("3. Preprocessing + Tuning", models_tuned),
+    ]:
+        for nama, pipe in model_dict.items():
+            m = _eval_model(pipe, X_test, y_test)
+            model_comparison.append(
+                {
+                    "model": nama,
+                    "skenario": sken_label,
+                    "accuracy": m["accuracy"],
+                    "precision": m["precision"],
+                    "recall": m["recall"],
+                    "f1_score": m["f1_score"],
+                    "roc_auc": m["roc_auc"],
+                    "selected": False,
+                }
+            )
+            model_lookup[(nama, sken_label)] = (pipe, m)
+
+    model_comparison.sort(key=lambda r: r["f1_score"], reverse=True)
+    model_comparison[0]["selected"] = True
+    best_row = model_comparison[0]
+    best_name = best_row["model"]
+    best_scenario = best_row["skenario"]
+    pipeline, metrics = model_lookup[(best_name, best_scenario)]
+    train_seconds = time.time() - t_start_all
+
+    print("\n=== Model Terbaik Terpilih (Cell 40: F1-Score tertinggi) ===")
+    print(f"Model    : {best_name} ({best_scenario})")
+    for k, v in metrics.items():
+        print(f"{k:10s}: {v:.4f}")
+
+    clf_best = pipeline.named_steps["clf"]
+    if isinstance(clf_best, VotingClassifier):
+        components = ["LogisticRegression", "RandomForestClassifier", "XGBClassifier"]
+        model_display_name = "Voting Classifier (Soft Voting)"
+        if best_scenario.startswith("3"):
+            best_params = {
+                **tuning_summary[best_name]["best_params"],
+                "voting": "soft",
+                "scale_pos_weight": _round_float(pos_weight, 4),
+            }
+        else:
+            best_params = {
+                "lr__C": 1.0,
+                "rf__n_estimators": 100,
+                "rf__class_weight": "balanced",
+                "xgb__n_estimators": 100,
+                "voting": "soft",
+                "scale_pos_weight": _round_float(pos_weight, 4),
+            }
+    elif isinstance(clf_best, RandomForestClassifier):
+        components = ["RandomForestClassifier"]
+        model_display_name = "Random Forest Classifier"
+        best_params = (
+            tuning_summary[best_name]["best_params"]
+            if best_scenario.startswith("3")
+            else {"n_estimators": 100, "class_weight": "balanced"}
+        )
+    else:
+        components = ["LogisticRegression"]
+        model_display_name = "Logistic Regression"
+        best_params = (
+            tuning_summary[best_name]["best_params"]
+            if best_scenario.startswith("3")
+            else {"C": 1.0, "class_weight": "balanced"}
+        )
 
     y_pred = pipeline.predict(X_test)
     y_proba = pipeline.predict_proba(X_test)[:, 1]
-
-    metrics = {
-        "accuracy": _round_float(accuracy_score(y_test, y_pred)),
-        "precision": _round_float(precision_score(y_test, y_pred, pos_label=1, zero_division=0)),
-        "recall": _round_float(recall_score(y_test, y_pred, pos_label=1, zero_division=0)),
-        "f1_score": _round_float(f1_score(y_test, y_pred, pos_label=1, zero_division=0)),
-        "roc_auc": _round_float(roc_auc_score(y_test, y_proba)),
-    }
     cm = confusion_matrix(y_test, y_pred).tolist()
     report = classification_report(
-        y_test, y_pred, target_names=["Tetap (0)", "Ingin Pindah (1)"], output_dict=True
+        y_test,
+        y_pred,
+        target_names=["Tetap (0)", "Ingin Pindah (1)"],
+        output_dict=True,
     )
-
-    print("\n=== Evaluasi pada Data Uji ===")
-    for k, v in metrics.items():
-        print(f"{k:10s}: {v:.4f}")
     print("Confusion Matrix:", cm)
 
-    # Kurva ROC ringkas (downsample maks ~120 titik agar JSON ringan)
+    # Kurva ROC ringkas
     fpr, tpr, _ = roc_curve(y_test, y_proba)
     if len(fpr) > 120:
         idx = np.linspace(0, len(fpr) - 1, 120, dtype=int)
@@ -155,31 +313,41 @@ def main() -> None:
         "tpr": [_round_float(x, 4) for x in tpr],
     }
 
-    # Permutation importance (top 15) seperti Cell 41
+    # Permutation importance (seluruh 10 fitur terpilih)
     print("\nMenghitung permutation importance...")
     perm = permutation_importance(
-        pipeline, X_test, y_test, scoring="f1", n_repeats=3, random_state=42, n_jobs=-1
+        pipeline, X_test, y_test, scoring="f1", n_repeats=5, random_state=42, n_jobs=-1
     )
     perm_series = pd.Series(perm.importances_mean, index=X_test.columns).sort_values(
         ascending=False
     )
     perm_importance = [
         {"fitur": k, "importance": _round_float(v, 5)}
-        for k, v in perm_series.head(15).items()
+        for k, v in perm_series.items()
     ]
 
-    # Importance bawaan komponen RF (top 12) seperti Cell 41
+    # Feature importance bawaan model (Cell 41)
     feat_names_out = pipeline.named_steps["pre"].get_feature_names_out()
-    rf_fitted = pipeline.named_steps["clf"].named_estimators_["rf"]
-    rf_imp = pd.Series(rf_fitted.feature_importances_, index=feat_names_out).sort_values(
+    if isinstance(clf_best, VotingClassifier):
+        imp_est = clf_best.named_estimators_["rf"]
+        imp_source = "komponen Random Forest dalam Voting"
+        imp_vals = imp_est.feature_importances_
+    elif hasattr(clf_best, "feature_importances_"):
+        imp_source = type(clf_best).__name__
+        imp_vals = clf_best.feature_importances_
+    else:
+        imp_source = type(clf_best).__name__
+        imp_vals = np.abs(clf_best.coef_[0])
+
+    model_imp_series = pd.Series(imp_vals, index=feat_names_out).sort_values(
         ascending=False
     )
-    rf_importance = [
+    model_importance = [
         {"fitur": k, "importance": _round_float(v, 5)}
-        for k, v in rf_imp.head(12).items()
+        for k, v in model_imp_series.head(12).items()
     ]
 
-    # Statistik ringkas untuk UI & visualisasi (tanpa menyimpan CSV mentah)
+    # Statistik ringkas untuk UI & visualisasi (tanpa CSV mentah)
     numeric_stats = {}
     for col in NUMERIC_FEATURES:
         s = X[col].dropna()
@@ -194,7 +362,6 @@ def main() -> None:
             "max": _round_float(s.max(), 3),
         }
 
-    # Nilai kategori valid & default (modus dari training)
     categorical_options = {}
     default_values = {}
     for col in NUMERIC_FEATURES:
@@ -216,7 +383,6 @@ def main() -> None:
         .to_dict()
     )
 
-    # Ringkasan distribusi kelas & tingkat pindah kerja pada fitur utama
     class_counts = {
         "tetap": int((y == 0).sum()),
         "ingin_pindah": int((y == 1).sum()),
@@ -228,13 +394,9 @@ def main() -> None:
         "akses_lamaran_linkedin",
         "ukuran_perusahaan",
         "tipe_perusahaan",
-        "pendidikan",
-        "pengalaman_relevan",
-        "status_kuliah",
         "jurusan",
-        "departemen",
+        "lama_pengalaman_thn",
         "wilayah_departemen",
-        "sertifikasi_it",
     ]:
         tmp = pd.DataFrame({col: X[col].fillna("tidak diketahui"), "target": y})
         grp = (
@@ -251,14 +413,8 @@ def main() -> None:
             for idx, row in grp.iterrows()
         ]
 
-    # Distribusi histogram ringkas untuk fitur numerik utama
     histograms = {}
-    for col in [
-        "skor_kepuasan_kerja",
-        "persentase_kenaikan_gaji",
-        "indeks_pembangunan_kota",
-        "estimasi_gaji_bulanan_juta",
-    ]:
+    for col in NUMERIC_FEATURES:
         df_sub = pd.DataFrame({col: X[col], "target": y}).dropna()
         bins = np.linspace(df_sub[col].min(), df_sub[col].max(), 13)
         c0, _ = np.histogram(df_sub.loc[df_sub["target"] == 0, col], bins=bins)
@@ -270,113 +426,20 @@ def main() -> None:
             "ingin_pindah": c1.tolist(),
         }
 
-    # Perbandingan model dihitung ulang secara konsisten pada split & environment yang sama
-    print("\nMenghitung tabel perbandingan 3 model x 2 skenario (lokal)...")
-    def _eval_pipeline(clf_est):
-        pipe = Pipeline([("pre", build_preprocessor()), ("clf", clf_est)])
-        pipe.fit(X_train, y_train)
-        pred = pipe.predict(X_test)
-        return {
-            "accuracy": _round_float(accuracy_score(y_test, pred)),
-            "precision": _round_float(precision_score(y_test, pred, pos_label=1, zero_division=0)),
-            "recall": _round_float(recall_score(y_test, pred, pos_label=1, zero_division=0)),
-            "f1_score": _round_float(f1_score(y_test, pred, pos_label=1, zero_division=0)),
-        }
-
-    candidates = [
-        (
-            "Voting Classifier",
-            "3. Preprocessing + Tuning",
-            metrics,
-            True,
-        ),
-        (
-            "Random Forest",
-            "3. Preprocessing + Tuning",
-            _eval_pipeline(
-                RandomForestClassifier(
-                    n_estimators=300,
-                    min_samples_split=2,
-                    min_samples_leaf=4,
-                    max_features="sqrt",
-                    max_depth=30,
-                    random_state=42,
-                    class_weight="balanced",
-                    n_jobs=-1,
-                )
-            ),
-            False,
-        ),
-        (
-            "Logistic Regression",
-            "3. Preprocessing + Tuning",
-            _eval_pipeline(
-                LogisticRegression(
-                    C=0.1, max_iter=500, random_state=42, class_weight="balanced"
-                )
-            ),
-            False,
-        ),
-        (
-            "Voting Classifier",
-            "2. Preprocessing",
-            _eval_pipeline(
-                VotingClassifier(
-                    estimators=[
-                        ("lr", LogisticRegression(max_iter=500, random_state=42, class_weight="balanced")),
-                        ("rf", RandomForestClassifier(n_estimators=100, random_state=42, class_weight="balanced", n_jobs=-1)),
-                        ("xgb", XGBClassifier(random_state=42, eval_metric="logloss", scale_pos_weight=pos_weight, n_jobs=-1)),
-                    ],
-                    voting="soft",
-                )
-            ),
-            False,
-        ),
-        (
-            "Random Forest",
-            "2. Preprocessing",
-            _eval_pipeline(
-                RandomForestClassifier(
-                    n_estimators=100, random_state=42, class_weight="balanced", n_jobs=-1
-                )
-            ),
-            False,
-        ),
-        (
-            "Logistic Regression",
-            "2. Preprocessing",
-            _eval_pipeline(
-                LogisticRegression(max_iter=500, random_state=42, class_weight="balanced")
-            ),
-            False,
-        ),
-    ]
-
-    model_comparison = [
-        {
-            "model": m_name,
-            "skenario": sken,
-            "accuracy": m_dict["accuracy"],
-            "precision": m_dict["precision"],
-            "recall": m_dict["recall"],
-            "f1_score": m_dict["f1_score"],
-            "selected": is_best,
-        }
-        for m_name, sken, m_dict, is_best in candidates
-    ]
-    model_comparison.sort(key=lambda r: r["f1_score"], reverse=True)
-    # Tandai model yang dideploy (Voting Classifier hasil tuning Cell 35/40 notebook)
-    for row in model_comparison:
-        row["selected"] = (
-            row["model"] == "Voting Classifier"
-            and row["skenario"] == "3. Preprocessing + Tuning"
-        )
-
     metadata = {
-        "model_name": "Voting Classifier (Soft Voting)",
-        "scenario": "3. Preprocessing + Tuning",
-        "components": ["LogisticRegression", "RandomForestClassifier", "XGBClassifier"],
+        "model_name": model_display_name,
+        "model_short_name": best_name,
+        "scenario": best_scenario,
+        "is_voting": isinstance(clf_best, VotingClassifier),
+        "components": components,
         "best_params": best_params,
+        "tuning_summary": tuning_summary,
+        "selected_features": ALL_FEATURES,
+        "feature_groups": {
+            "numerik": NUMERIC_FEATURES,
+            "ordinal": ORDINAL_FEATURES,
+            "nominal": NOMINAL_FEATURES,
+        },
         "train_rows": int(len(X_train)),
         "test_rows": int(len(X_test)),
         "train_seconds": _round_float(train_seconds, 2),
@@ -386,7 +449,8 @@ def main() -> None:
         "classification_report": report,
         "roc_curve": roc_data,
         "permutation_importance": perm_importance,
-        "rf_importance": rf_importance,
+        "rf_importance": model_importance,
+        "rf_importance_source": imp_source,
         "class_counts": class_counts,
         "numeric_stats": numeric_stats,
         "categorical_options": categorical_options,
@@ -420,7 +484,10 @@ def main() -> None:
     sample = X_test.iloc[[0]]
     pred = int(loaded.predict(sample)[0])
     proba = float(loaded.predict_proba(sample)[0, 1])
-    print(f"\nSmoke test berhasil! Contoh prediksi: kelas={pred}, probabilitas={proba:.4f}")
+    print(
+        f"\nSmoke test berhasil! Fitur input={list(sample.columns)} | "
+        f"kelas={pred}, probabilitas={proba:.4f}"
+    )
 
 
 if __name__ == "__main__":

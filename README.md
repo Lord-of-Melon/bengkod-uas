@@ -1,25 +1,28 @@
 # Prediksi Keinginan Pindah Kerja (Streamlit)
 
-Aplikasi web **Streamlit** untuk memprediksi apakah seorang peserta cenderung **tetap bertahan (0)** atau **ingin pindah kerja (1)** menggunakan pipeline machine learning terbaik dari proses evaluasi dan hyperparameter tuning.
+Aplikasi web **Streamlit** untuk memprediksi apakah seorang peserta cenderung **tetap bertahan (0)** atau **ingin pindah kerja (1)** menggunakan **10 fitur terpilih** (hasil *Permutation Importance* pada `untitled10 (2).py`) dan pipeline machine learning terbaik dari evaluasi serta hyperparameter tuning.
 
-## Ringkasan Model Terbaik
-- **Model:** `VotingClassifier` (`voting='soft'`)
-  - `LogisticRegression(C=1, class_weight='balanced', max_iter=500)`
-  - `RandomForestClassifier(n_estimators=200, max_depth=20, class_weight='balanced')`
-  - `XGBClassifier(n_estimators=200, max_depth=7, learning_rate=0.05, scale_pos_weight=pos_weight)`
-- **Skenario:** `3. Preprocessing + Tuning` (tanpa duplikat dan tanpa fitur *target leakage* `sudah_ajukan_resign`)
-- **Pipeline Preprocessing** (tersimpan utuh di `model.joblib`):
-  - Numerik (10 fitur): `SimpleImputer(median)` → `IQRClipper` → `StandardScaler`
-  - Ordinal (3 fitur): `SimpleImputer(most_frequent)` → `OrdinalEncoder` → `StandardScaler`
-  - Nominal (13 fitur): `SimpleImputer(constant='unknown')` → `OneHotEncoder(handle_unknown='ignore')`
+## Ringkasan Model Terbaik (10 Fitur Terpilih)
+- **Model:** `RandomForestClassifier` (`3. Preprocessing + Tuning`)
+  - `n_estimators=100`, `max_depth=20`, `min_samples_split=5`, `min_samples_leaf=1`, `max_features='sqrt'`, `class_weight='balanced'`
+- **Metrik Data Uji (3.832 baris):**
+  - F1-Score: `0.7261` | Recall: `0.7759` | Precision: `0.6823` | Accuracy: `0.8541` | ROC-AUC: `0.8958`
+- **10 Fitur Input Model:**
+  - Numerik (3): `skor_kepuasan_kerja`, `indeks_pembangunan_kota`, `persentase_kenaikan_gaji`
+  - Ordinal (1): `lama_pengalaman_thn`
+  - Nominal (6): `akses_lamaran_linkedin`, `ukuran_perusahaan`, `kode_kota`, `jurusan`, `tipe_perusahaan`, `wilayah_departemen`
+- **Pipeline Preprocessing** (tersimpan utuh di `model.joblib`, ukuran ~4,6 MB):
+  - Numerik: `SimpleImputer(median)` → `IQRClipper` → `StandardScaler`
+  - Ordinal: `SimpleImputer(most_frequent)` → `OrdinalEncoder` → `StandardScaler`
+  - Nominal: `SimpleImputer(constant='unknown')` → `OneHotEncoder(handle_unknown='ignore')`
 
 ## Struktur File
 ```
 .
-├── app.py                 # Aplikasi Streamlit (prediksi, evaluasi, visualisasi, penjelasan fitur)
+├── app.py                 # Aplikasi Streamlit (prediksi 10 fitur, evaluasi, visualisasi, penjelasan fitur)
 ├── preprocessing.py       # Custom transformer IQRClipper & fungsi pembersihan data
-├── train_model.py         # Skrip training ulang & penyimpanan model.joblib + metadata
-├── model.joblib           # Pipeline lengkap (preprocessing + VotingClassifier)
+├── train_model.py         # Skrip evaluasi, CV tuning, seleksi model terbaik & penyimpanan artefak
+├── model.joblib           # Pipeline lengkap (preprocessing + RandomForestClassifier)
 ├── model_metadata.json    # Statistik ringkas, metrik evaluasi, ROC, dan feature importance
 ├── requirements.txt       # Dependensi untuk lokal & Streamlit Cloud
 ├── .gitignore             # Mengabaikan dataset mentah CSV dan file sementara
@@ -37,8 +40,6 @@ Jika ingin melatih ulang model dari dataset `UAS_DS_BENGKOD.csv` (taruh di folde
 python train_model.py
 ```
 
-## Deployment ke Streamlit Cloud
-1. Unggah proyek ini ke repositori GitHub **Public**.
-2. Buka [share.streamlit.io](https://share.streamlit.io), login dengan akun GitHub.
-3. Klik **Create app** → pilih repositori, branch (`main`), dan main file path `app.py`.
-4. Klik **Deploy**.
+## Aplikasi Publik
+- **URL Streamlit Cloud:** https://bengkod-uas-envlaqbqtboimumkuwq4qm.streamlit.app/
+- **Repositori GitHub:** https://github.com/Lord-of-Melon/bengkod-uas
