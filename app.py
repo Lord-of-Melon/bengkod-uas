@@ -133,14 +133,21 @@ PRESETS = {
 
 
 @st.cache_resource(show_spinner="Memuat model machine learning...")
-def load_model():
+def load_model(file_sig: tuple[int, int]):
+    _ = file_sig
     return joblib.load(MODEL_PATH)
 
 
 @st.cache_data(show_spinner=False)
-def load_metadata() -> dict:
+def load_metadata(file_sig: tuple[int, int]) -> dict:
+    _ = file_sig
     with open(METADATA_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def _file_signature(path: Path) -> tuple[int, int]:
+    st_info = path.stat()
+    return (st_info.st_mtime_ns, st_info.st_size)
 
 
 def _fmt_title(val: str) -> str:
@@ -431,7 +438,8 @@ def render_prediction_tab(model, meta: dict) -> None:
         "wilayah_departemen": wilayah_departemen,
     }
 
-    input_df = pd.DataFrame([input_row])[ALL_FEATURES]
+    feature_cols = meta.get("selected_features", list(input_row.keys()))
+    input_df = pd.DataFrame([input_row])[feature_cols]
 
     pred_class = int(model.predict(input_df)[0])
     prob_pindah = float(model.predict_proba(input_df)[0, 1])
@@ -796,8 +804,8 @@ def main() -> None:
         )
         st.stop()
 
-    model = load_model()
-    meta = load_metadata()
+    model = load_model(_file_signature(MODEL_PATH))
+    meta = load_metadata(_file_signature(METADATA_PATH))
 
     render_sidebar(meta)
 
